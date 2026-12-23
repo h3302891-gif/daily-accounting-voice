@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F5C4A">
+<title>دفتر الحسابات اليومي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#0F5C4A;
+    --green-dark:#0B4638;
+    --green-soft:#E6F2EE;
+    --amber:#D98324;
+    --ink:#12211C;
+    --muted:#6C7F78;
+    --line:#E3EAE7;
+    --bg:#F4F7F6;
+    --card:#FFFFFF;
+    --danger:#B4392B;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(18,33,28,.06), 0 12px 28px -18px rgba(18,33,28,.35);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Cairo","Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    font-size:15px;
+    line-height:1.6;
+    padding:14px 14px calc(28px + env(safe-area-inset-bottom));
+  }
+  .app{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 4px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{
+    width:40px;height:40px;border-radius:13px;flex:0 0 auto;
+    background:linear-gradient(150deg,var(--green),#177A61);
+    color:#fff;display:grid;place-items:center;font-weight:700;font-size:19px;
+    box-shadow:0 6px 14px -8px rgba(15,92,74,.9);
+  }
+  h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.2px}
+  .sub{margin:0;font-size:12px;color:var(--muted)}
+  .card{
+    background:var(--card);border-radius:var(--radius);padding:16px;
+    box-shadow:var(--shadow);border:1px solid var(--line);
+  }
+  .label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+  /* summary */
+  .summary{padding:18px 16px 14px;background:linear-gradient(160deg,#0F5C4A,#12755C 62%,#15806A);color:#fff;border:none}
+  .summary .label{color:rgba(255,255,255,.72)}
+  .big{font-size:38px;font-weight:700;line-height:1.15;letter-spacing:-1px;display:flex;align-items:baseline;gap:6px}
+  .big small{font-size:14px;font-weight:600;opacity:.75;letter-spacing:0}
+  .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}
+  .sum-grid strong{font-size:17px;font-weight:700;display:block}
+  /* voice */
+  .voice{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 16px 16px;text-align:center}
+  .mic{
+    width:88px;height:88px;border-radius:50%;border:none;cursor:pointer;
+    background:linear-gradient(150deg,#12755C,#0F5C4A);color:#fff;
+    display:grid;place-items:center;position:relative;
+    box-shadow:0 14px 26px -14px rgba(15,92,74,.85), inset 0 1px 0 rgba(255,255,255,.25);
+    transition:transform .12s ease, box-shadow .2s ease;
+  }
+  .mic:active{transform:scale(.96)}
+  .mic svg{width:36px;height:36px}
+  .mic::after{
+    content:"";position:absolute;inset:-8px;border-radius:50%;
+    border:2px solid rgba(18,117,92,.35);opacity:0;transition:opacity .2s;
+  }
+  .mic.listening{background:linear-gradient(150deg,#C0553F,#B4392B)}
+  .mic.listening::after{opacity:1;animation:pulse 1.4s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+  .mic[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .voice-status{margin:0;font-size:13px;color:var(--muted);max-width:300px}
+  .voice-status.warn{color:var(--danger)}
+  .hint{margin:0;font-size:12px;color:var(--amber);font-weight:600}
+  /* composer */
+  .composer{display:flex;flex-direction:column;gap:12px}
+  .row{display:grid;grid-template-columns:1.15fr 1fr;gap:10px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field label{font-size:12px;color:var(--muted);font-weight:600}
+  .field input,.field textarea{
+    font-family:inherit;font-size:15px;color:var(--ink);
+    background:#FAFCFB;border:1px solid var(--line);border-radius:12px;
+    padding:11px 12px;width:100%;outline:none;transition:border-color .15s, background .15s;
+  }
+  .field input:focus,.field textarea:focus{border-color:#8FC5B6;background:#fff}
+  .field textarea{resize:vertical;min-height:56px;line-height:1.5}
+  .amount-wrap{position:relative}
+  .amount-wrap input{font-size:22px;font-weight:700;padding-left:44px;text-align:right}
+  .amount-wrap span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted)}
+  .transcript{background:var(--green-soft);border:1px solid #CDE5DC;border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
+  .transcript label{font-size:12px;font-weight:700;color:var(--green-dark)}
+  .transcript textarea{background:#fff;border-color:#BFDCD1}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    border:1px solid var(--line);background:#fff;color:var(--muted);
+    border-radius:999px;padding:7px 13px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    transition:all .15s ease;
+  }
+  .chip.on{background:var(--green);border-color:var(--green);color:#fff}
+  .primary{
+    border:none;border-radius:14px;padding:14px;font-family:inherit;font-size:16px;font-weight:700;
+    background:linear-gradient(150deg,#12755C,#0F5C4A);color:#fff;cursor:pointer;
+    box-shadow:0 10px 20px -14px rgba(15,92,74,.9);
+  }
+  .primary:active{transform:translateY(1px)}
+  .ghost{
+    border:1px solid var(--line);background:#fff;color:var(--green-dark);
+    border-radius:11px;padding:8px 12px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+  }
+  /* list */
+  .list{padding:14px 14px 8px}
+  .list-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .field.inline{gap:4px}
+  .field.inline input{padding:8px 10px;font-size:13px;width:auto}
+  .entries{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+  .entry{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+  .entry:last-child{border-bottom:none}
+  .badge{
+    flex:0 0 auto;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;
+    background:var(--green-soft);color:var(--green-dark);white-space:nowrap;
+  }
+  .badge.oil{background:#FDF1DF;color:#8A5510}
+  .badge.maint{background:#EAF0FB;color:#2B4C86}
+  .badge.trips{background:#F3ECFB;color:#5B3C86}
+  .badge.other{background:#F0F1F0;color:#5C6B66}
+  .entry-main{flex:1;min-width:0}
+  .entry-note{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .entry-note.muted{color:var(--muted);font-size:13px}
+  .entry-amt{font-weight:700;font-size:15px;white-space:nowrap}
+  .del{
+    border:none;background:transparent;color:#B9C6C1;font-size:20px;line-height:1;
+    cursor:pointer;padding:4px 6px;border-radius:8px;
+  }
+  .del:hover{color:var(--danger);background:#FBEFED}
+  .empty{margin:14px 0;text-align:center;color:var(--muted);font-size:13px}
+  .foot{margin:2px 6px 0;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.7}
+  .hidden{display:none !important}
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);
+    background:#12211C;color:#fff;font-size:13px;font-weight:600;
+    padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .2s, transform .2s;z-index:50;max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:360px){
+    .big{font-size:32px}
+    .row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="head">
+    <div class="brand">
+      <div class="logo">ح</div>
+      <div>
+        <h1>دفتر الحسابات اليومي</h1>
+        <p class="sub" id="todayLine"></p>
+      </div>
+    </div>
+  </header>
+
+  <section class="card summary">
+    <span class="label">إجمالي اليوم</span>
+    <div class="big"><span id="dayTotal">0</span><small>ج.م</small></div>
+    <div class="sum-grid">
+      <div><span class="label">إجمالي الشهر</span><strong id="monthTotal">0</strong></div>
+      <div><span class="label">عدد الحركات</span><strong id="dayCount">0</strong></div>
+    </div>
+  </section>
+
+  <section class="card voice">
+    <button id="micBtn" class="mic" aria-label="ابدأ التسجيل بالصوت">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+        <path d="M19 10v1a7 7 0 0 1-14 0v-1"></path>
+        <path d="M12 18v4"></path>
+        <path d="M8 22h8"></path>
+      </svg>
+    </button>
+    <p class="voice-status" id="voiceStatus">دوس على المايك وقول مثلاً: «٣٠٠ بنزين تيوتا»</p>
+    <p class="hint hidden" id="voiceHint"></p>
+  </section>
+
+  <section class="card composer">
+    <div class="transcript hidden" id="transcriptWrap">
+      <label for="transcript">اللي سمعته — عدّله لو الكلام اتسمع غلط</label>
+      <textarea id="transcript" rows="2" placeholder="الكلام اللي اتسمع"></textarea>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="amount">المبلغ</label>
+        <div class="amount-wrap">
+          <input id="amount" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
+          <span>ج.م</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="date">التاريخ</label>
+        <input id="date" type="date">
+      </div>
+    </div>
+    <div class="field">
+      <label>البند</label>
+      <div class="chips" id="cats"></div>
+    </div>
+    <div class="field">
+      <label for="note">ملاحظة</label>
+      <input id="note" type="text" placeholder="مثال: تيوتا" autocomplete="off">
+    </div>
+    <button class="primary" id="saveBtn">سجّل المصروف</button>
+  </section>
+
+  <section class="card list">
+    <div class="list-head">
+      <div class="field inline">
+        <label for="viewDate">بتشوف يوم</label>
+        <input id="viewDate" type="date">
+      </div>
+      <button class="ghost" id="exportBtn">تصدير CSV</button>
+    </div>
+    <ul class="entries" id="entries"></ul>
+    <p class="empty hidden" id="empty">مفيش حركات في اليوم ده.</p>
+  </section>
+
+  <p class="foot">بياناتك محفوظة على الجهاز ده بس، ومفيش حاجة بتترفع على أي سيرفر.<br>اعمل تصدير CSV من وقت للتاني لو عايز نسخة احتياطية.</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORE_KEY = "hassan-daily-ledger-v1";
+
+  var CATEGORIES = [
+    { id: "fuel",  label: "بنزين",  cls: "", keys: ["بنزين", "وقود", "تفويل", "سولار", "مازوت", "بنزينه", "جاز"] },
+    { id: "oil",   label: "زيت",    cls: "oil", keys: ["زيت", "زيوت", "زيت موتور"] },
+    { id: "maint", label: "صيانة",  cls: "maint", keys: ["صيانة", "صيانه", "تصليح", "اصلاح", "ميكانيكا", "سمكره", "قطع غيار", "اطارات", "كاوتش", "كهربا عربيه"] },
+    { id: "trips", label: "مشاوير", cls: "trips", keys: ["مشوار", "مشاوير", "مواصلات", "تاكسي", "اوبر", "نقل", "توصيل", "اتوبيس", "ميكروباص"] },
+    { id: "other", label: "أخرى",   cls: "other", keys: ["اخرى", "باقي", "متنوع"] }
+  ];
+
+  var WORD_NUMBERS = {
+    "مية": 100, "ميه": 100, "ميتين": 200, "تلتمية": 300, "تلتميه": 300,
+    "ربعمية": 400, "ربعميه": 400, "خمسمية": 500, "خمسميه": 500,
+    "ستميه": 600, "ستمئة": 600, "سبعمية": 700, "سبعميه": 700,
+    "تمنميه": 800, "تمنمية": 800, "تسعمية": 900, "تسعميه": 900,
+    "الف": 1000, "ألف": 1000, "الفين": 2000, "ألفين": 2000,
+    "نص": 0.5, "ربع": 0.25
+  };
+
+  var CURRENCY_WORDS = ["جنيه", "جنية", "ج.م", "جم", "بجنيه", "بجنية", "ريال"];
+
+  // ---------- helpers ----------
+  var $ = function (id) { return document.getElementById(id); };
+
+  function toAsciiDigits(s) {
+    return s.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+            .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+  }
+
+  // 1:1 char normalisation so indexes stay aligned with the original string
+  function normChar(c) {
+    var map = { "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ة": "ه", "ؤ": "و", "ئ": "ي" };
+    return map[c] || c;
+  }
+
+  function clean(s) {
+    return toAsciiDigits(String(s || ""))
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")   // tashkeel + tatweel
+      .replace(/[\u066C\u060C,]/g, " ")              // arabic thousands sep / comma
+      .replace(/\u066B/g, ".");                       // arabic decimal sep
+  }
+
+  function normalise(s) {
+    var out = "";
+    for (var i = 0; i < s.length; i++) { out += normChar(s[i]); }
+    return out.toLowerCase();
+  }
+
+  function stripRange(s, start, len) {
+    return s.slice(0, start) + " " + s.slice(start + len);
+  }
+
+  function tidy(s) {
+    return s.replace(/\s+/g, " ").trim();
+  }
+
+  function parseAmount(s) {
+    var m = s.match(/(\d+(?:\.\d{1,2})?)/);
+    if (m) { return { value: parseFloat(m[1]), start: m.index, len: m[1].length }; }
+    var n = normalise(s);
+    var words = n.split(" ");
+    var offset = 0;
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (Object.prototype.hasOwnProperty.call(WORD_NUMBERS, w)) {
+        var idx = n.indexOf(w, offset);
+        return { value: WORD_NUMBERS[w], start: idx, len: w.length };
+      }
+      offset += w.length + 1;
+    }
+    return null;
+  }
+
+  function parseCategory(s) {
+    var n = normalise(s);
+    for (var c = 0; c < CATEGORIES.length; c++) {
+      var keys = CATEGORIES[c].keys;
+      for (var k = 0; k < keys.length; k++) {
+        var key = normalise(keys[k]);
+        var idx = n.indexOf(key);
+        if (idx !== -1) { return { id: CATEGORIES[c].id, start: idx, len: key.length }; }
+      }
+    }
+    return null;
+  }
+
+  function parseEntry(raw) {
+    var s = clean(raw);
+    var amountHit = parseAmount(s);
+    var amount = amountHit ? amountHit.value : null;
+    if (amountHit) { s = stripRange(s, amountHit.start, amountHit.len); }
+
+    var catHit = parseCategory(s);
+    var category = catHit ? catHit.id : "other";
+    if (catHit) { s = stripRange(s, catHit.start, catHit.len); }
+
+    CURRENCY_WORDS.forEach(function (w) {
+      var n = normalise(s);
+      var key = normalise(w);
+      var i = n.indexOf(key);
+      while (i !== -1) { s = stripRange(s, i, key.length); n = normalise(s); i = n.indexOf(key); }
+    });
+
+    var note = tidy(s.replace(/[،,.\-]+/g, " "));
+    return { amount: amount, category: category, note: note };
+  }
+
+  function fmt(n) {
+    var v = Number(n) || 0;
+    return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v);
+  }
+
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function arDate(iso) {
+    try {
+      var p = iso.split("-");
+      var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      return new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d);
+    } catch (e) { return iso; }
+  }
+
+  function catOf(id) {
+    for (var i = 0; i < CATEGORIES.length; i++) { if (CATEGORIES[i].id === id) { return CATEGORIES[i]; } }
+    return CATEGORIES[CATEGORIES.length - 1];
+  }
+
+  function uid() {
+    return "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  // ---------- storage ----------
+  var entries = [];
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      entries = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(entries)) { entries = []; }
+    } catch (e) { entries = []; }
+  }
+
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(entries)); }
+    catch (e) { toast("مش قادر أحفظ على الجهاز"); }
+  }
+
+  // ---------- ui state ----------
+  var state = { category: "fuel", listening: false, recognition: null, viewDate: todayISO() };
+
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove("show"); }, 2400);
+  }
+
+  function buildChips() {
+    var wrap = $("cats");
+    wrap.innerHTML = "";
+    CATEGORIES.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (c.id === state.category ? " on" : "");
+      b.textContent = c.label;
+      b.dataset.cat = c.id;
+      b.addEventListener("click", function () {
+        state.category = c.id;
+        buildChips();
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  function render() {
+    var view = state.viewDate;
+    var month = view.slice(0, 7);
+    var day = entries.filter(function (e) { return e.date === view; });
+    day.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+
+    var daySum = day.reduce(function (s, e) { return s + Number(e.amount || 0); }, 0);
+    var monthSum = entries.filter(function (e) { return e.date.slice(0, 7) === month; })
+      .reduce(function (s, e) { return s + Number(e.amount || 0); }, 0);
+
+    $("dayTotal").textContent = fmt(daySum);
+    $("monthTotal").textContent = fmt(monthSum) + " ج.م";
+    $("dayCount").textContent = String(day.length);
+    $("todayLine").textContent = arDate(view);
+
+    var ul = $("entries");
+    ul.innerHTML = "";
+    day.forEach(function (e) {
+      var li = document.createElement("li");
+      li.className = "entry";
+      li.dataset.id = e.id;
+
+      var badge = document.createElement("span");
+      var c = catOf(e.category);
+      badge.className = "badge " + c.cls;
+      badge.textContent = c.label;
+
+      var main = document.createElement("div");
+      main.className = "entry-main";
+      var note = document.createElement("div");
+      note.className = "entry-note" + (e.note ? "" : " muted");
+      note.textContent = e.note || "بدون ملاحظة";
+      main.appendChild(note);
+
+      var amt = document.createElement("span");
+      amt.className = "entry-amt";
+      amt.textContent = fmt(e.amount) + " ج.م";
+
+      var del = document.createElement("button");
+      del.className = "del";
+      del.type = "button";
+      del.setAttribute("aria-label", "امسح الحركة");
+      del.textContent = "×";
+      del.addEventListener("click", function () { removeEntry(e.id); });
+
+      li.appendChild(badge);
+      li.appendChild(main);
+      li.appendChild(amt);
+      li.appendChild(del);
+      ul.appendChild(li);
+    });
+
+    $("empty").classList.toggle("hidden", day.length > 0);
+  }
+
+  function removeEntry(id) {
+    var e = entries.filter(function (x) { return x.id === id; })[0];
+    if (!e) { return; }
+    if (!window.confirm("تمسح حركة " + fmt(e.amount) + " ج.م (" + catOf(e.category).label + ")؟")) { return; }
+    entries = entries.filter(function (x) { return x.id !== id; });
+    persist();
+    render();
+    toast("اتمسحت");
+  }
+
+  // ---------- composer ----------
+  function applyParse(text) {
+    var p = parseEntry(text);
+    if (p.amount !== null && !isNaN(p.amount)) { $("amount").value = String(p.amount); }
+    state.category = p.category;
+    buildChips();
+    $("note").value = p.note;
+  }
+
+  function resetComposer() {
+    $("amount").value = "";
+    $("note").value = "";
+    $("transcript").value = "";
+    $("transcriptWrap").classList.add("hidden");
+    state.category = "fuel";
+    buildChips();
+    $("date").value = todayISO();
+    $("voiceHint").classList.add("hidden");
+  }
+
+  function saveEntry() {
+    var amount = parseFloat(clean($("amount").value));
+    if (!amount || amount <= 0) {
+      toast("اكتب المبلغ الأول");
+      $("amount").focus();
+      return;
+    }
+    var date = $("date").value || todayISO();
+    var entry = {
+      id: uid(),
+      date: date,
+      amount: amount,
+      category: state.category,
+      note: tidy($("note").value),
+      createdAt: Date.now()
+    };
+    entries.push(entry);
+    persist();
+    state.viewDate = date;
+    $("viewDate").value = date;
+    render();
+    resetComposer();
+    toast("اتسجل: " + fmt(entry.amount) + " ج.م — " + catOf(entry.category).label);
+  }
+
+  // ---------- voice ----------
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var VOICE_IDLE = "دوس على المايك وقول مثلاً: «٣٠٠ بنزين تيوتا»";
+  var voiceError = false;
+
+  function setListening(on) {
+    state.listening = on;
+    var btn = $("micBtn");
+    btn.classList.toggle("listening", on);
+    btn.setAttribute("aria-label", on ? "وقف التسجيل" : "ابدأ التسجيل بالصوت");
+    if (on) {
+      $("voiceStatus").textContent = "بسمعك… اتكلم دلوقتي";
+      $("voiceStatus").classList.remove("warn");
+    } else if (!voiceError) {
+      $("voiceStatus").textContent = VOICE_IDLE;
+    }
+  }
+
+  function voiceFail(msg) {
+    voiceError = true;
+    var s = $("voiceStatus");
+    s.textContent = msg;
+    s.classList.add("warn");
+  }
+
+  function startVoice() {
+    if (!SR) {
+      voiceFail("المتصفح ده مش بيدعم الأوامر الصوتية. سجّل من الفورم تحت، أو افتح الصفحة في Chrome أو Safari.");
+      $("micBtn").disabled = true;
+      return;
+    }
+    if (state.listening && state.recognition) {
+      try { state.recognition.stop(); } catch (e) {}
+      return;
+    }
+    var rec;
+    try { rec = new SR(); } catch (e) {
+      voiceFail("مش قادر أشغّل المايك. جرّب الفورم تحت.");
+      return;
+    }
+    state.recognition = rec;
+    rec.lang = "ar-EG";
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    var finalText = "";
+
+    rec.onstart = function () {
+      voiceError = false;
+      setListening(true);
+      $("voiceHint").classList.add("hidden");
+      $("transcriptWrap").classList.remove("hidden");
+      $("transcript").value = "";
+    };
+
+    rec.onresult = function (ev) {
+      var text = "";
+      for (var i = 0; i < ev.results.length; i++) { text += ev.results[i][0].transcript; }
+      finalText = tidy(text);
+      $("transcript").value = finalText;
+      $("transcriptWrap").classList.remove("hidden");
+      if (ev.results[ev.results.length - 1].isFinal) { applyParse(finalText); }
+    };
+
+    rec.onerror = function (ev) {
+      var map = {
+        "not-allowed": "المتصفح رافض يستخدم المايك. افتح إعدادات الموقع واسمح بالميكروفون، أو سجّل من الفورم.",
+        "service-not-allowed": "التعرّف على الصوت متقفل هنا. جرّب تفتح الصفحة في Chrome، أو سجّل من الفورم.",
+        "audio-capture": "مفيش ميكروفون متاح. سجّل من الفورم تحت.",
+        "network": "محتاج نت للتعرّف على الصوت. سجّل من الفورم تحت.",
+        "no-speech": "مسمعتش حاجة. دوس على المايك تاني واتكلم أقرب.",
+        "aborted": ""
+      };
+      var msg = map[ev.error];
+      if (msg === undefined) { msg = "حصلت مشكلة في الصوت (" + ev.error + "). جرّب تاني أو استخدم الفورم."; }
+      if (msg) { voiceFail(msg); }
+    };
+
+    rec.onend = function () {
+      setListening(false);
+      state.recognition = null;
+      if (voiceError) {
+        if (!finalText) { $("transcriptWrap").classList.add("hidden"); }
+        return;
+      }
+      if (!finalText) {
+        $("voiceHint").textContent = "مفيش كلام اتسجل — جرّب تاني، أو اكتب في الفورم تحت.";
+        $("voiceHint").classList.remove("hidden");
+        $("transcriptWrap").classList.add("hidden");
+      } else {
+        $("voiceHint").textContent = "راجع الكلام والمبلغ فوق، وعدّل أي حاجة، وبعدين دوس سجّل.";
+        $("voiceHint").classList.remove("hidden");
+        $("amount").focus();
+      }
+    };
+
+    try { rec.start(); }
+    catch (e) { setListening(false); voiceFail("مش قادر أبدأ التسجيل. جرّب تاني أو استخدم الفورم."); }
+  }
+
+  // ---------- csv ----------
+  function csvCell(v) {
+    var s = String(v === null || v === undefined ? "" : v);
+    if (/[",\n]/.test(s)) { s = '"' + s.replace(/"/g, '""') + '"'; }
+    return s;
+  }
+
+  function exportCsv() {
+    if (!entries.length) { toast("مفيش حركات تتصدّر"); return; }
+    var rows = [["التاريخ", "المبلغ", "البند", "ملاحظة"]];
+    entries.slice().sort(function (a, b) {
+      return a.date === b.date ? (a.createdAt || 0) - (b.createdAt || 0) : (a.date < b.date ? -1 : 1);
+    }).forEach(function (e) {
+      rows.push([e.date, e.amount, catOf(e.category).label, e.note || ""]);
+    });
+    var csv = "\uFEFF" + rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "حسابات-" + todayISO() + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    toast("نزل ملف CSV");
+  }
+
+  // ---------- boot ----------
+  function init() {
+    load();
+    $("date").value = todayISO();
+    $("viewDate").value = todayISO();
+    state.viewDate = todayISO();
+    buildChips();
+    render();
+
+    $("micBtn").addEventListener("click", startVoice);
+    $("saveBtn").addEventListener("click", saveEntry);
+    $("exportBtn").addEventListener("click", exportCsv);
+
+    $("transcript").addEventListener("input", function () {
+      var t = tidy($("transcript").value);
+      if (t) { applyParse(t); }
+    });
+
+    $("viewDate").addEventListener("change", function () {
+      state.viewDate = $("viewDate").value || todayISO();
+      render();
+    });
+
+    $("amount").addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { $("note").focus(); }
+    });
+    $("note").addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { saveEntry(); }
+    });
+
+    if (!SR) {
+      voiceFail("المتصفح ده مش بيدعم التعرّف على الصوت. الفورم تحت شغال عادي، وسجّل منه.");
+      $("micBtn").disabled = true;
+    }
+
+    // expose a tiny hook for automated checks only
+    window.__ledger = {
+      parse: parseEntry,
+      entries: function () { return entries.slice(); },
+      state: state
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else { init(); }
+})();
+</script>
+</body>
+</html>
